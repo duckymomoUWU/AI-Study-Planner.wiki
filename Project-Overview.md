@@ -1,63 +1,113 @@
-# Project Overview
-## Tầm nhìn
-Giúp sinh viên chuyển nội dung cần ôn thành kế hoạch theo ngày, phù hợp thời hạn và quỹ thời gian tự khai báo, đồng thời theo dõi việc thực hiện trong cùng ứng dụng.
+# 🧩 Project Overview — Tổng quan dự án
 
-## Problem Statement
-Sinh viên có thể nhớ deadline nhưng chưa biết chia nội dung thành việc nhỏ và phân bổ theo ngày. Tự lập lịch mất công và dễ dẫn đến học dồn. Đây là giả thuyết vấn đề cần kiểm chứng với người dùng thực tế.
-
-## Target Users
-Sinh viên đại học chuẩn bị kiểm tra/thi, có nhiều chủ đề và thời gian ôn giới hạn. Phiên bản đầu phục vụ việc ôn cá nhân, không quản lý lớp học.
-
-## Giá trị và nguyên tắc
-- Giảm công sức lập kế hoạch, làm rõ việc hôm nay và phần còn lại.
-- AI-assisted: AI đề xuất; người dùng chỉnh sửa, xác nhận.
-- Ước lượng có sai số; không hứa học kịp hoặc tăng điểm.
-- Đánh dấu hoàn thành không chứng minh đã hiểu bài.
-
-## Kiến trúc
-| Thành phần | Hiện có / dự kiến | Trách nhiệm |
-|---|---|---|
-| Frontend | Chưa triển khai, công nghệ chưa chốt | Form mục tiêu, bản nháp, công việc và tiến độ |
-| Backend | Khung Java 21, Spring Boot, Maven | Nhận yêu cầu; dự kiến thêm xác thực, nghiệp vụ và gọi AI |
-| PostgreSQL 17 | Có cấu hình Docker Compose | Lưu tài khoản, mục tiêu, công việc, bản nháp |
-| Flyway | Có migration ban đầu | Quản lý phiên bản cấu trúc database |
-| AI API | Chưa tích hợp, nhà cung cấp chưa chốt | Đề xuất công việc có cấu trúc |
-
-Backend dự kiến tổ chức Controller (nhận yêu cầu), Service (nghiệp vụ/kiểm tra/AI), Repository (dữ liệu). Đây là hướng phát triển, chưa phải các lớp đã hoàn thành.
-
-Luồng dự kiến: frontend gửi thông tin → backend kiểm tra/gọi AI → backend kiểm tra kết quả → hiển thị bản nháp → người dùng sửa/xác nhận → backend kiểm tra lại và lưu.
-
-API key ở backend; frontend không gọi database trực tiếp.
-
-## Dữ liệu chính
-| Bảng | Ý nghĩa |
+## 1. Danh tính sản phẩm
+| Thuộc tính | Nội dung |
 |---|---|
-| app_users | Tài khoản, email, mật khẩu đã băm |
-| study_goals | Môn/chủ đề, khoảng ôn, ngân sách, múi giờ, phiên bản |
-| study_tasks | Công việc, ngày, thời lượng, hoàn thành, nguồn manual/ai |
-| plan_drafts | Bản nháp AI, phiên bản mục tiêu và hạn dùng |
+| Tên | AI Study Planner |
+| Slogan đề xuất | Học có kế hoạch, chủ động mỗi ngày. |
+| Lĩnh vực | Education — Giáo dục |
+| Loại sản phẩm | Ứng dụng web lập kế hoạch ôn tập cá nhân có AI hỗ trợ |
+| Người dùng trọng tâm | Sinh viên đại học chuẩn bị kiểm tra hoặc thi |
+| Mô hình tương tác | AI-assisted: AI đề xuất, người học xác nhận |
 
-Schema có ràng buộc cơ bản. Ownership, tổng phút mỗi ngày, ngày task trong phạm vi và cấu trúc bản nháp vẫn cần code ở service.
+---
+## 2. Bối cảnh và Problem Statement
+Sinh viên thường có đề cương, danh sách chương và ngày thi nhưng thiếu một kế hoạch có thể thực hiện ngay. Việc tự chuyển nội dung thành các buổi học đòi hỏi chia nhỏ công việc, ước lượng thời lượng và phân bổ theo ngày.
 
-## Tình trạng setup
-Đã có trong repository: cấu hình backend, Compose cho DB, migration và Actuator health. Theo README, chưa có đăng nhập, API nghiệp vụ, frontend hay tích hợp AI. Không khẳng định build/kết nối thành công trên máy nhóm nếu chưa chạy kiểm chứng.
+| Khó khăn cần kiểm chứng | Hệ quả có thể xảy ra | Hướng giải quyết |
+|---|---|---|
+| Chủ đề quá rộng | Khó bắt đầu và khó biết đã làm đến đâu | Chia thành công việc cụ thể |
+| Không rõ lượng việc mỗi ngày | Phân bổ quá nhiều hoặc quá ít | Kiểm tra ngân sách thời gian |
+| Kế hoạch nằm rải rác | Khó cập nhật và xem phần còn lại | Lưu và theo dõi trong cùng ứng dụng |
+| Tình hình thực tế thay đổi | Kế hoạch cũ mất tính phù hợp | Cho phép sửa trước/sau khi lưu theo quy tắc |
 
-Kiểm chứng theo [setup.md](https://github.com/duckymomoUWU/AI-Study-Planner/blob/main/setup.md):
-1. Kiểm tra JDK 21, Maven, Docker Compose.
-2. Truyền DB_PASSWORD vào môi trường Docker và Java.
-3. Khởi động DB, build, chạy backend.
-4. Kiểm tra /actuator/health trả UP và các bảng đã tạo.
-5. Ghi lại kết quả chạy; build chưa có test nghiệp vụ không chứng minh tính năng.
+Đây là bài toán sản phẩm nhóm lựa chọn, chưa có khảo sát xác nhận tần suất hoặc mức độ phổ biến.
 
-## AI Workflow của nhóm
-Dự kiến dùng AI gợi ý story/AC, hỗ trợ lập trình và đề xuất test case. Thành viên kiểm tra đầu ra, chạy thử và review trước khi tích hợp. Chỉ báo cáo đã áp dụng khi có hoạt động thực tế.
+## 3. Mục đích và mục tiêu cụ thể
+1. **Làm rõ hành động:** từ “ôn Scrum” thành những việc có tên, ngày và thời lượng.
+2. **Giảm công lập lịch:** AI tạo bản nháp để người học điều chỉnh.
+3. **Giữ quyền kiểm soát:** chỉ lưu kế hoạch sau xác nhận.
+4. **Tôn trọng giới hạn thời gian:** phát hiện lịch vượt ngân sách hoặc quá hạn.
+5. **Hỗ trợ thực hiện hằng ngày:** hiển thị việc cần làm và cập nhật hoàn thành.
+6. **Tạo nền tảng phát triển:** tách giao diện, nghiệp vụ và dữ liệu để mở rộng từng Sprint.
 
-## Scrum và cải thiện
-Nhóm cần xác định Product Owner, Scrum Master và Developers; chưa ghi tên khi chưa phân công. Thực hiện Planning, Daily Scrum, Review và Retrospective. Sau mỗi Sprint chọn một vấn đề và một hành động cải thiện có thể kiểm tra.
+## 4. Người dùng và ngữ cảnh sử dụng
+**Chân dung minh họa:** một sinh viên sắp thi môn Phát triển phần mềm, có 3 chủ đề và 60 phút học/ngày. Đây là nhân vật thiết kế, chưa phải người tham gia khảo sát.
 
-## Quyết định còn mở
-- Frontend, nhà cung cấp/model AI, cơ chế phiên và chính sách mật khẩu.
-- Ngày Sprint, người phụ trách, thời hạn bản nháp và giới hạn gọi AI.
-- Xác nhận cách sửa mục tiêu và bổ sung bản nháp vào công việc hiện có.
+- Khi bắt đầu ôn: cần chia nội dung và lập lịch nhanh.
+- Trước một buổi học: cần nhìn rõ việc hôm nay.
+- Sau buổi học: cần cập nhật việc đã xong.
+- Khi bỏ lỡ: cần sửa lịch thủ công và biết lịch mới có vượt quỹ thời gian không.
 
-[Home](https://github.com/duckymomoUWU/AI-Study-Planner/wiki) · [Project Overview](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/Project-Overview) · [MVP Features & Priority](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/MVP-Features-%26-Priority) · [User Flows](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/User-Flows) · [Market Research](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/Market-Research) · [Business Model Canvas](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/Business-Model-Canvas)
+## 5. Giá trị cốt lõi
+| Giá trị | Cách sản phẩm thể hiện | Cách dự kiến đánh giá |
+|---|---|---|
+| Rõ ràng | Công việc có tên/ngày/thời lượng | Người thử xác định được việc tiếp theo |
+| Tiết kiệm công sức | Bản nháp AI từ đầu vào văn bản | Thời gian lập kế hoạch so với thủ công |
+| Chủ động | Người dùng xem và sửa trước khi lưu | Hoàn thành được luồng chỉnh sửa/xác nhận |
+| Minh bạch | Báo giới hạn thời gian và phần còn lại | Lịch không vượt quy tắc; lỗi được giải thích |
+
+Tiến độ công việc không được diễn giải thành mức hiểu bài hay điểm thi.
+
+## 6. Phạm vi MVP và giới hạn
+**Trong phạm vi:** tài khoản cá nhân, mục tiêu ôn tập, công việc thủ công, đề xuất AI, chỉnh sửa/xác nhận, việc theo ngày và tiến độ.
+
+**Quy tắc đã ghi trong requirements:**
+- Ngày thi sau ngày bắt đầu; khoảng tối đa 90 ngày; không xếp việc vào ngày thi hoặc sau đó.
+- Ngân sách 15–480 phút/ngày; từng công việc 1–480 phút.
+- Tổng thời lượng tính trên các công việc cùng mục tiêu trong một ngày.
+- AI chỉ ước lượng; nếu thiếu thời gian theo ước lượng, yêu cầu điều chỉnh.
+- Nhiều mục tiêu có ngân sách riêng; chưa có bộ tối ưu lịch nhiều môn.
+
+**Sau MVP:** đọc PDF, kết nối LMS, đồng bộ lịch, tự tái lập lịch và đánh giá kiến thức. Thanh toán chưa nằm trong phạm vi triển khai.
+
+## 7. Kiến trúc và công nghệ
+| Thành phần | Công nghệ | Trách nhiệm |
+|---|---|---|
+| Frontend | React + Vite + JavaScript + CSS | Form, lịch, bản nháp, trạng thái thao tác |
+| Backend | Java 21 + Spring Boot + Maven | Xác thực, nghiệp vụ, kiểm tra dữ liệu, gọi AI |
+| Database | PostgreSQL 17 | Người dùng, mục tiêu, công việc, bản nháp |
+| Migration | Flyway | Tạo/cập nhật schema có phiên bản |
+| AI | API mô hình ngôn ngữ, nhà cung cấp chưa chốt | Chuyển chủ đề thành đề xuất có cấu trúc |
+
+```mermaid
+flowchart TD
+    U["Trình duyệt / React"] --> B["Spring Boot API"]
+    B --> V["Service: kiểm tra và xử lý"]
+    V --> D[("PostgreSQL")]
+    V --> A["Dịch vụ AI"]
+    A --> C["Kiểm tra đề xuất"]
+    C --> B
+```
+
+Controller nhận yêu cầu, Service xử lý nghiệp vụ, Repository truy cập dữ liệu là cách tổ chức dự kiến cho các tính năng. API key ở backend; frontend không kết nối DB trực tiếp.
+
+**Dữ liệu:** app_users lưu tài khoản; study_goals lưu phạm vi và ngân sách; study_tasks lưu việc theo ngày/trạng thái; plan_drafts lưu đề xuất chờ xác nhận. Các kiểm tra ownership, tổng phút và phạm vi ngày cần thực hiện ở backend.
+
+## 8. Tình trạng môi trường và bằng chứng
+| Đã có | Bằng chứng / giới hạn |
+|---|---|
+| Backend skeleton, Compose, migration, health | Có trong repository; chưa đồng nghĩa nghiệp vụ hoàn thành |
+| Frontend khởi tạo và dev proxy | [PR #7](https://github.com/duckymomoUWU/AI-Study-Planner/pull/7) đã merge vào main |
+| Lint, test, build frontend | Đã đạt trong kiểm tra local và CI của PR |
+| Proxy health và /api | Đã kiểm tra với backend HTTP thử nghiệm |
+| End-to-end với Spring Boot và PostgreSQL thật | Chưa có kết quả chạy được xác nhận trong tài liệu này |
+| Các chức năng MVP | Chưa triển khai; quản lý qua Issues #1–#6 |
+
+Chạy frontend ở localhost:5173; backend mặc định localhost:8080. Vite dev proxy chuyển /api và /actuator/health đến backend. Bản production cần cấu hình reverse proxy riêng. Xem [setup](https://github.com/duckymomoUWU/AI-Study-Planner/blob/main/setup.md).
+
+## 9. Áp dụng Scrum và AI Workflow
+- **Sprint 1:** tài khoản, mục tiêu, công việc thủ công.
+- **Sprint 2:** đề xuất AI và chỉnh sửa/xác nhận.
+- **Sprint 3:** tiến độ, kiểm thử xuyên luồng và cải thiện trải nghiệm.
+- Kiểm thử/xử lý lỗi thuộc từng Sprint; không dồn toàn bộ đến Sprint cuối.
+
+PO, Scrum Master, Developers và ngày Sprint cần nhóm phân công. Planning xác định mục tiêu và việc; Daily kiểm tra tiến triển; Review thu phản hồi; Retrospective chốt một hành động cải thiện.
+
+AI dự kiến hỗ trợ phân tích user story/AC, lập trình và gợi ý test case. Mọi đầu ra phải được thành viên kiểm tra, chạy thử và review; chỉ ghi nhận hoạt động đã dùng AI khi có bằng chứng thực tế.
+
+## 10. Quyết định còn mở và định hướng
+Chốt nhà cung cấp/model AI, cơ chế phiên xác thực, giới hạn gọi API, thời hạn bản nháp và người phụ trách. Chính sách chỉnh sửa mục tiêu và bổ sung bản nháp phải được thống nhất trước khi triển khai. Sau MVP, ưu tiên mở rộng theo kết quả thử với sinh viên, thay vì thêm tính năng chỉ để tăng số lượng.
+
+---
+[🏠 Home](Home) · [🧩 Project Overview](Project-Overview) · [🔍 Market Research](Market-Research) · [🚀 MVP Features & Priority](MVP-Features-&-Priority) · [🔄 User Flows](User-Flows) · [📈 Business Model Canvas](Business-Model-Canvas)
