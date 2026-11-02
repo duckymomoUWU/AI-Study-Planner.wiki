@@ -1,71 +1,128 @@
-# User Flows
-> Luồng dự kiến cho MVP; chưa phải chức năng đã triển khai.
+# 🔄 User Flows — AI Study Planner
 
-## 1. Đăng ký / đăng nhập
-1. Người dùng đăng ký hoặc đăng nhập.
-2. Server kiểm tra dữ liệu và tạo phiên khi hợp lệ.
-3. Người dùng vào danh sách mục tiêu của mình.
-4. Khi đăng xuất, phiên bị vô hiệu hóa.
+Tài liệu mô tả thiết kế tương tác của MVP. Các màn hình và luồng nghiệp vụ bên dưới **dự kiến triển khai**, không phải ảnh chụp tính năng đã chạy.
 
-Sai thông tin thì báo lỗi; chưa xác thực thì không truy cập API cá nhân. Mọi truy cập kiểm tra ownership ở server.
+Ba giai đoạn chính: **Setup — xác định mục tiêu; Planning — xây và xác nhận kế hoạch; Execution — học và cập nhật tiến độ.**
 
-## 2. Tạo mục tiêu và lập lịch thủ công
-1. Nhập môn, chủ đề, ngày bắt đầu, ngày thi và phút/ngày.
-2. Kiểm tra ngày thi sau ngày bắt đầu, khoảng tối đa 90 ngày, ngân sách 15–480 phút.
-3. Lưu mục tiêu.
-4. Thêm công việc với tên, ngày và thời lượng.
-5. Server kiểm tra ngày trong khoảng ôn và tổng phút trong ngày.
-6. Lưu, hiển thị công việc theo ngày.
+## 1. 🎯 Tạo mục tiêu ôn tập — Setup · P1
+**Điểm bắt đầu:** sinh viên đã đăng nhập và mở danh sách mục tiêu. **Kết quả:** mục tiêu hợp lệ được lưu, có thể bắt đầu lập lịch.
 
-Nếu dữ liệu sai: báo lỗi trường tương ứng và giữ thông tin hợp lệ để sửa. Khi sửa làm vượt hạn/ngân sách: từ chối lưu và hướng dẫn điều chỉnh. Xóa cần xác nhận.
+```mermaid
+flowchart TD
+    A["Chọn Tạo mục tiêu"] --> B["Nhập môn, chủ đề, ngày và phút/ngày"]
+    B --> C{"Đầu vào hợp lệ?"}
+    C -->|Không| D["Báo lỗi tại trường, giữ dữ liệu đã nhập"]
+    D --> B
+    C -->|Có| E["Server lưu cho tài khoản hiện tại"]
+    E --> F["Mở chi tiết mục tiêu"]
+```
 
-## 3. Nhận bản nháp AI
-1. Mở mục tiêu, chọn tạo đề xuất AI.
-2. Backend lấy nội dung, khoảng ôn, ngân sách và công việc hiện có.
-3. Gọi AI để đề xuất tên công việc, ngày và thời lượng.
-4. Kiểm tra cấu trúc và các ràng buộc.
-5. Nếu hợp lệ, hiển thị bản nháp với thông báo thời lượng chỉ tham khảo.
-6. Chưa tạo công việc chính thức ở bước này.
-
-Nếu AI timeout hoặc trả dữ liệu không hợp lệ: báo lỗi, cho thử lại hoặc chuyển sang thủ công. Nếu thiếu ngân sách theo ước lượng: hiển thị số phút thiếu để người dùng thay đổi đầu vào.
-
-## 4. Chỉnh sửa và xác nhận
-1. Người dùng sửa tên, ngày, thời lượng; thêm/bỏ việc trong bản nháp.
-2. Chọn xác nhận lưu.
-3. Server kiểm tra quyền, hạn bản nháp và phiên bản mục tiêu.
-4. Kiểm tra lại tổng phút, ngày và cấu trúc sau chỉnh sửa.
-5. Lưu nguyên tử, chống tạo trùng khi gửi lại yêu cầu.
-6. Chuyển sang danh sách công việc theo ngày.
-
-Bản nháp hết hạn hoặc mục tiêu đã thay đổi: yêu cầu tạo lại. Mọi lỗi lưu đều không để lại một phần kế hoạch.
-
-**Đề xuất cần nhóm chốt:** bản nháp bổ sung việc mới, giữ việc cũ và kiểm tra tổng ngân sách. Không ngầm thay thế/xóa việc đã xác nhận.
-
-## 5. Thực hiện và theo dõi
-1. Mở việc hôm nay theo múi giờ mục tiêu.
-2. Thực hiện, đánh dấu hoàn thành hoặc mở lại.
-3. Server lưu trạng thái và cập nhật tiến độ.
-4. Hiển thị số hoàn thành / tổng việc; ví dụ 2/4 = 50%.
-5. Chưa có việc: hiển thị 0/0 và lời hướng dẫn tạo việc.
-
-Bỏ lỡ buổi học: người dùng sửa lịch thủ công; kiểm tra lại ngân sách/hạn khi lưu. MVP chưa tự động tái lập lịch. Với nhiều mục tiêu, chưa bảo đảm tổng lịch giữa các môn không chồng quỹ thời gian.
-
-## 6. Ví dụ xuyên suốt
-**Đầu vào:** bắt đầu 03/11/2026; thi 06/11/2026; Agile, Scrum, XP; 60 phút/ngày.
-
-| Ngày | Công việc minh họa | Phút |
+| Bước | Người dùng | Phản hồi hệ thống |
 |---|---|---|
-| 03/11 | Ôn nguyên lý Agile; tự diễn giải và trả lời câu hỏi | 35 + 25 |
-| 04/11 | Ôn vai trò/sự kiện/artifact Scrum; làm câu hỏi ôn tập | 40 + 20 |
-| 05/11 | Ôn thực hành XP; so sánh và tổng ôn | 35 + 25 |
+| 1 | Chọn Tạo mục tiêu | Mở form, nêu trường bắt buộc |
+| 2 | Nhập môn/chủ đề, ngày bắt đầu/ngày thi, phút/ngày | Hướng dẫn định dạng và giới hạn |
+| 3 | Chọn Lưu | Validate ở server; trong khi chờ ngăn gửi lặp |
+| 4 | Sửa nếu có lỗi | Báo rõ lỗi, không xóa các thông tin hợp lệ |
+| 5 | Lưu thành công | Chuyển sang mục tiêu vừa tạo |
 
-Đây là dữ liệu minh họa viết cho tài liệu, không phải kết quả gọi AI hoặc bằng chứng đủ thời gian học. Không xếp việc ngày 06/11. Sinh viên có thể chỉnh sửa trước khi xác nhận.
+**Quy tắc:** ngày thi sau ngày bắt đầu, tối đa 90 ngày; ngân sách nguyên 15–480 phút/ngày; chỉ người sở hữu truy cập được. [AC #2](https://github.com/duckymomoUWU/AI-Study-Planner/issues/2).
 
-## Liên kết kiểm thử
-- Luồng mục tiêu: [Issue #2](https://github.com/duckymomoUWU/AI-Study-Planner/issues/2)
-- Thủ công: [Issue #3](https://github.com/duckymomoUWU/AI-Study-Planner/issues/3)
-- AI và ngoại lệ: [Issue #4](https://github.com/duckymomoUWU/AI-Study-Planner/issues/4)
-- Xác nhận lưu: [Issue #5](https://github.com/duckymomoUWU/AI-Study-Planner/issues/5)
-- Tiến độ: [Issue #6](https://github.com/duckymomoUWU/AI-Study-Planner/issues/6)
+## 2. ✨ Nhận đề xuất và xác nhận kế hoạch — Planning · P3/P4
+**Điểm bắt đầu:** đã có mục tiêu; còn ngân sách trong thời gian ôn. **Kết quả:** bản nháp đã được người học xem xét trở thành công việc chính thức.
 
-[Home](https://github.com/duckymomoUWU/AI-Study-Planner/wiki) · [Project Overview](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/Project-Overview) · [MVP Features & Priority](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/MVP-Features-%26-Priority) · [User Flows](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/User-Flows) · [Market Research](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/Market-Research) · [Business Model Canvas](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/Business-Model-Canvas)
+```mermaid
+flowchart TD
+    A["Yêu cầu AI đề xuất"] --> B["Backend gọi AI và kiểm tra kết quả"]
+    B --> C{"Kết quả hợp lệ và đủ ngân sách?"}
+    C -->|Không| D["Báo lý do: AI lỗi / sai dữ liệu / thiếu phút"]
+    D --> E{"Người dùng chọn"}
+    E -->|Điều chỉnh và thử lại| A
+    E -->|Lập thủ công| M["Luồng công việc thủ công"]
+    C -->|Có| F["Hiển thị bản nháp"]
+    F --> G["Người dùng chỉnh sửa"]
+    G --> H{"Xác nhận lưu?"}
+    H -->|Chưa| F
+    H -->|Có| I{"Server kiểm tra lại còn hợp lệ?"}
+    I -->|Không| J["Báo lỗi; yêu cầu sửa hoặc tạo lại"]
+    J --> G
+    I -->|Có| K["Lưu toàn bộ một lần; hiển thị lịch"]
+```
+
+### Các bước tương tác
+1. **Kích hoạt:** tại mục tiêu, chọn Tạo đề xuất AI.
+2. **Chờ:** hiển thị đang tạo kế hoạch; không báo thành công trước khi server kiểm tra.
+3. **Xem:** mỗi việc có tên, ngày, phút; mỗi ngày thể hiện tổng phút so với ngân sách.
+4. **Điều chỉnh:** sửa nội dung, ngày, thời lượng; thêm/bỏ việc trong bản nháp.
+5. **Quyết định:** chọn Xác nhận lưu. Rời bản nháp mà không xác nhận không làm thay đổi việc chính thức; cách giữ bản nháp tạm cần nhóm chốt.
+6. **Kiểm tra lại:** server kiểm tra ownership, phiên bản mục tiêu, hạn bản nháp, ngày và ngân sách.
+7. **Kết quả:** lưu nguyên tử, chống trùng; hiển thị các việc trong lịch.
+
+### Ngoại lệ cần thiết kế
+| Tình huống | Phản hồi mong muốn |
+|---|---|
+| Dịch vụ AI lỗi/timeout | Báo chưa tạo được; có thử lại hoặc thủ công |
+| JSON sai, thiếu trường, phút không hợp lệ | Không coi đó là lịch có thể lưu; trả trạng thái lỗi phù hợp |
+| Đề xuất vượt quỹ thời gian | Báo số phút thiếu theo ước lượng; chỉnh phạm vi/ngân sách |
+| Người dùng sửa làm vượt phút/ngày | Chỉ rõ ngày vượt; yêu cầu sửa trước lưu |
+| Mục tiêu thay đổi hoặc bản nháp hết hạn | Yêu cầu tạo lại; không lưu âm thầm |
+| Mất kết nối khi xác nhận | Có thể gửi lại mà không nhân đôi công việc |
+
+**Chính sách cần chốt:** đề xuất thêm việc mới, giữ việc cũ và tính chung ngân sách. AI không tự xóa/thay lịch đã xác nhận. [AC #4](https://github.com/duckymomoUWU/AI-Study-Planner/issues/4) · [AC #5](https://github.com/duckymomoUWU/AI-Study-Planner/issues/5).
+
+## 3. 📝 Thêm và sửa công việc thủ công — Planning · P2
+Luồng này dùng độc lập với AI.
+
+1. Mở mục tiêu, chọn Thêm công việc.
+2. Nhập tên, ngày, số phút; giao diện cho biết ngân sách còn lại của ngày.
+3. Chọn Lưu; server kiểm tra ngày thuộc khoảng ôn và tổng phút không vượt.
+4. Thành công: công việc xuất hiện đúng ngày; thất bại: giữ dữ liệu và chỉ rõ nguyên nhân.
+5. Khi sửa lịch, kiểm tra cả ngày cũ và ngày mới theo dữ liệu mới nhất.
+6. Khi xóa, xác nhận trước khi loại bỏ công việc.
+
+**Ví dụ:** ngày có ngân sách 60 phút, đã có việc 40 phút; thêm việc 30 phút bị từ chối vì vượt 10 phút. Người học có thể giảm thời lượng hoặc đổi ngày. [AC #3](https://github.com/duckymomoUWU/AI-Study-Planner/issues/3).
+
+## 4. ✅ Xem việc hôm nay và tiến độ — Execution · P5
+**Điểm bắt đầu:** đã có kế hoạch lưu. **Kết quả:** người dùng biết việc tiếp theo và cập nhật được thực hiện.
+
+```mermaid
+flowchart TD
+    A["Mở công việc hôm nay"] --> B{"Có công việc?"}
+    B -->|Không| C["Trạng thái trống; xem ngày khác hoặc thêm việc"]
+    B -->|Có| D["Xem việc và thời lượng"]
+    D --> E["Đánh dấu hoàn thành / mở lại"]
+    E --> F{"Lưu thành công?"}
+    F -->|Có| G["Cập nhật danh sách và tiến độ"]
+    F -->|Không| H["Báo chưa lưu; giữ trạng thái đã xác nhận trước đó"]
+    H --> E
+```
+
+**Các bước:** mở hôm nay theo múi giờ mục tiêu → học một công việc → đánh dấu → server lưu → hiển thị số việc hoàn thành/còn lại. Có thể bỏ đánh dấu khi cần làm lại.
+
+**Công thức:** 2 việc hoàn thành / 4 việc = 50%. Chưa có việc: 0/0 và hướng dẫn tạo việc. Phần trăm này không đo mức độ hiểu bài. [AC #6](https://github.com/duckymomoUWU/AI-Study-Planner/issues/6).
+
+## 5. 🔐 Luồng tài khoản và quyền truy cập
+Đăng ký với email/mật khẩu → server kiểm tra → đăng nhập → mở dữ liệu cá nhân. Thông tin sai được báo phù hợp; đăng xuất làm vô hiệu phiên. Mọi thao tác API kiểm tra ownership, kể cả khi người dùng đổi ID trên URL. [AC #1](https://github.com/duckymomoUWU/AI-Study-Planner/issues/1).
+
+## 6. 📅 Ví dụ xuyên suốt
+**Dữ liệu minh họa do người viết tài liệu đặt ra, không phải kết quả AI hoặc số liệu nghiên cứu.**
+
+Bắt đầu 03/11/2026, thi 06/11/2026; ôn Agile/Scrum/XP; 60 phút/ngày. Có 3 ngày ôn, tổng ngân sách 180 phút.
+
+| Ngày | Công việc minh họa | Phút | Tổng ngày |
+|---|---|---|---|
+| 03/11 | Ôn nguyên lý Agile; tự giải thích và trả lời câu hỏi | 35 + 25 | 60/60 |
+| 04/11 | Vai trò/sự kiện/artifact Scrum; câu hỏi ôn tập | 40 + 20 | 60/60 |
+| 05/11 | Thực hành XP; so sánh và tổng ôn | 35 + 25 | 60/60 |
+
+Không xếp việc ngày thi. Nếu ước lượng cần 210 phút thì thiếu 30 phút; người học điều chỉnh thay vì ép 210 phút vào 180 phút. Nếu bỏ lỡ buổi học, MVP cho sửa lịch thủ công và kiểm tra lại ràng buộc; chưa tự tái lập lịch.
+
+## 7. 🎨 Nguyên tắc UX
+- Form có nhãn, giới hạn và thông báo lỗi dễ hiểu.
+- Hiển thị số phút từng ngày, không buộc người dùng tự cộng.
+- Phân biệt rõ Bản nháp và Đã lưu; trạng thái đang xử lý không giả thành thành công.
+- Thao tác chính dùng được trên điện thoại, có focus bàn phím và không chỉ dùng màu để báo trạng thái.
+- Cho người dùng đường đi tiếp theo khi AI lỗi hoặc lịch không khả thi.
+- Với nhiều môn, giải thích ngân sách đang tính riêng từng mục tiêu.
+
+---
+[🏠 Home](Home) · [🧩 Project Overview](Project-Overview) · [🔍 Market Research](Market-Research) · [🚀 MVP Features & Priority](MVP-Features-&-Priority) · [🔄 User Flows](User-Flows) · [📈 Business Model Canvas](Business-Model-Canvas)
