@@ -1,43 +1,58 @@
-# AI Study Planner
-**Biến nội dung cần ôn thành những việc cụ thể mỗi ngày.**
+# 🎓 AI Study Planner
+### Học có kế hoạch, chủ động mỗi ngày.
 
-AI Study Planner là dự án ứng dụng giáo dục dành cho sinh viên đại học: nhập môn học, chủ đề, ngày thi và thời gian học; AI đề xuất kế hoạch, sinh viên xem và chỉnh sửa trước khi lưu.
+## 💡 Giới thiệu nhanh
+**AI Study Planner** là ứng dụng web giúp sinh viên biến nội dung ôn thi thành kế hoạch học theo từng ngày. Người học nhập môn học, các chủ đề cần ôn, ngày thi và quỹ thời gian; AI đề xuất công việc nhỏ, sinh viên chỉnh sửa, xác nhận rồi theo dõi quá trình thực hiện.
 
-## Các trang tài liệu
-| Trang | Nội dung |
+**Luồng giá trị:** Nội dung cần ôn → Công việc cụ thể → Lịch theo ngày → Thực hiện và cập nhật tiến độ.
+
+---
+## ❓ Sản phẩm giải quyết vấn đề gì?
+Một sinh viên có thể nhớ ngày thi nhưng vẫn chưa biết hôm nay nên học phần nào. Danh sách chủ đề dài chưa chỉ ra thứ tự học, thời lượng và lượng việc mỗi ngày. Tự lập lịch mất công; khi kế hoạch không rõ, sinh viên dễ học dồn hoặc bỏ sót nội dung.
+
+Ứng dụng giúp trả lời ba câu hỏi:
+- **Học gì?** Danh sách công việc cụ thể từ các chủ đề.
+- **Học khi nào?** Lịch nằm trong thời hạn và quỹ thời gian đã nhập.
+- **Còn gì?** Công việc đã hoàn thành và phần còn lại.
+
+## 🚀 Tính năng cốt lõi của MVP
+- 🎯 Tạo và quản lý mục tiêu ôn tập.
+- 📝 Tự thêm, sửa, xóa công việc theo ngày.
+- ✨ AI chia nhỏ chủ đề và đề xuất lịch học.
+- ✏️ Xem, chỉnh sửa và xác nhận trước khi lưu đề xuất.
+- ✅ Đánh dấu hoàn thành, xem công việc hôm nay và tiến độ.
+
+Đây là **phạm vi đang phát triển**, chưa phải danh sách chức năng đã hoàn thành. Nguyên tắc xuyên suốt: **AI đề xuất — ứng dụng kiểm tra — người dùng quyết định.**
+
+## 👥 Người dùng mục tiêu
+Sinh viên đại học chuẩn bị kiểm tra/thi, có nhiều nội dung nhưng chưa quen chia nhỏ và phân bổ thời gian. MVP tập trung ôn tập cá nhân cho từng mục tiêu; chưa tự tối ưu thời gian giữa nhiều môn.
+
+## 🧭 Tầm nhìn sản phẩm
+Xây dựng một công cụ lập kế hoạch ôn tập dễ bắt đầu, minh bạch về thời lượng và linh hoạt khi người học cần chỉnh sửa. Mục tiêu đầu tiên là giảm công sức lập kế hoạch và giúp bắt đầu việc học rõ ràng hơn.
+
+## 📌 Trạng thái hiện tại
+| Hạng mục | Trạng thái đã xác định |
 |---|---|
-| [Project Overview](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/Project-Overview) | Tầm nhìn, vấn đề, phạm vi, kiến trúc và tình trạng |
-| [MVP Features & Priority](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/MVP-Features-%26-Priority) | Top 5 backlog, AC, kế hoạch 3 Sprint, điều kiện hoàn thành |
-| [User Flows](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/User-Flows) | Luồng thủ công, AI, xác nhận và xử lý ngoại lệ |
-| [Market Research](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/Market-Research) | Nghiên cứu thứ cấp, giải pháp thay thế và kế hoạch kiểm chứng |
-| [Business Model Canvas](https://github.com/duckymomoUWU/AI-Study-Planner/wiki/Business-Model-Canvas) | 9 khối mô hình kinh doanh ở mức giả thuyết |
+| Backend / database | Có khung Java Spring Boot, cấu hình PostgreSQL, Flyway và health endpoint |
+| Frontend | React + Vite + JavaScript + CSS đã được gộp vào main qua PR #7 |
+| Kiểm tra frontend | Lint, test, build và kiểm tra proxy với backend thử nghiệm đã đạt; CI của PR đạt |
+| Đăng nhập, mục tiêu, công việc, AI | Chưa triển khai nghiệp vụ |
+| Kết nối đầy đủ với DB/backend thật | Cần nhóm chạy xác nhận trên môi trường sử dụng |
 
-## Giá trị cốt lõi
-- Giảm công sức chia nội dung và lập kế hoạch ban đầu.
-- Biết hôm nay cần học gì và còn việc nào.
-- Người dùng kiểm soát kế hoạch; AI không tự lưu hay sửa lịch đã xác nhận.
-- Tiến độ là tiến độ công việc, không phản ánh mức độ hiểu bài.
+## 📚 Điều hướng tài liệu
+| Trang | Câu hỏi được trả lời |
+|---|---|
+| [Project Overview](Project-Overview) | Vì sao xây? Cho ai? Kiến trúc gì? Đang ở đâu? |
+| [Market Research](Market-Research) | Đã có giải pháp nào? Nhóm chọn hướng tập trung nào? |
+| [MVP Features & Priority](MVP-Features-&-Priority) | Xây gì trước, vì sao, nghiệm thu thế nào? |
+| [User Flows](User-Flows) | Người dùng thao tác ra sao? Khi lỗi thì đi đâu? |
+| [Business Model Canvas](Business-Model-Canvas) | Giá trị, người dùng, kênh tiếp cận và khả năng vận hành? |
 
-## Tình trạng hiện tại
-Repository có bộ khung Java 21 / Spring Boot, PostgreSQL qua Docker Compose, Flyway migration và cấu hình health endpoint. Chưa triển khai đăng nhập, API nghiệp vụ, frontend hoặc tích hợp AI. Việc chạy thành công trên máy nhóm cần có bằng chứng riêng; tài liệu không thay thế kết quả chạy thử.
+## 🛠️ Không gian làm việc
+- [Source code](https://github.com/duckymomoUWU/AI-Study-Planner) · [Setup](https://github.com/duckymomoUWU/AI-Study-Planner/blob/main/setup.md) · [Frontend](https://github.com/duckymomoUWU/AI-Study-Planner/tree/main/frontend)
+- [Backlog / AC](https://github.com/duckymomoUWU/AI-Study-Planner/issues) · [Project board](https://github.com/users/duckymomoUWU/projects/7) (cần quyền truy cập)
 
-## Liên kết làm việc
-- [Repository](https://github.com/duckymomoUWU/AI-Study-Planner)
-- [Yêu cầu sản phẩm](https://github.com/duckymomoUWU/AI-Study-Planner/blob/main/requirements.md)
-- [Hướng dẫn setup](https://github.com/duckymomoUWU/AI-Study-Planner/blob/main/setup.md)
-- [Backlog / Issues](https://github.com/duckymomoUWU/AI-Study-Planner/issues)
-- [GitHub Project](https://github.com/users/duckymomoUWU/projects/7) — riêng tư, cần quyền để truy cập.
+Nhóm chốt người phụ trách và ngày Sprint tại Sprint Planning. Tài liệu này mô tả định hướng sản phẩm và thiết kế MVP; kết quả nghiên cứu, KPI và tính năng được phân biệt rõ với kế hoạch dự kiến.
 
-## Đọc trước buổi báo cáo
-1. Project Overview: ai gặp vấn đề gì và sản phẩm giải quyết ra sao.
-2. MVP Features & Priority: sau 3 Sprint có gì dùng được.
-3. User Flows: minh họa luồng nhận đề xuất và xác nhận.
-4. Mở Issue #4 để xem AC chức năng AI.
-
-## Quy ước tài liệu
-- “Hiện tại”: có trong mã nguồn/cấu hình được xem; không ngụ ý đã kiểm chứng chạy.
-- “Dự kiến”: kế hoạch cần nhóm thống nhất.
-- “Giả thuyết”: chưa có phỏng vấn hoặc thử nghiệm xác nhận.
-- AC chi tiết theo dõi trong Issues; thay đổi quy tắc phải cập nhật cả requirements và Issue liên quan.
-
-_Cập nhật tài liệu: 02/11/2026._
+---
+[🏠 Home](Home) · [🧩 Project Overview](Project-Overview) · [🔍 Market Research](Market-Research) · [🚀 MVP Features & Priority](MVP-Features-&-Priority) · [🔄 User Flows](User-Flows) · [📈 Business Model Canvas](Business-Model-Canvas)
